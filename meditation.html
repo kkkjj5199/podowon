@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta property="og:title" content="2026 대림절 묵상집" />
+    <meta property="og:image" content="https://kkkjj5199.github.io/podowon/asset/image/meditation/01.jpg" />
+    <title>2026 대림절 묵상집</title>
+    <style>
+      html, body { margin: 0; background: #f4eae6; }
+      body { max-width: 500px; margin: 0 auto; }
+      .intro img { display: block; width: 100%; aspect-ratio: 9 / 16; }
+
+      /* 책 영역: 화면 한 장 크기, 세로 스크롤은 그대로 통과(pan-y) */
+      #book {
+        position: relative; height: 100dvh; overflow: hidden;
+        display: grid; place-items: center;
+        touch-action: pan-y; user-select: none; -webkit-user-select: none;
+      }
+      #pages {
+        position: relative; aspect-ratio: 9 / 16;
+        width: min(100%, calc(100dvh * 9 / 16));
+      }
+      #pages img {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        -webkit-user-drag: none; pointer-events: none;
+      }
+      /* 넘어가는 종이의 뒷면. 모양(clip-path)과 위치(transform)는 스크립트 render()가 계산 */
+      #flap {
+        position: absolute; inset: 0; pointer-events: none;
+        filter: drop-shadow(0 0 14px rgba(0, 0, 0, 0.45));
+      }
+      #flap > div { position: absolute; inset: 0; background: #f7f1ec; transform-origin: 0 0; }
+      #flap img { opacity: 0.1; } /* 뒷면에 비치는 앞면 */
+      #shade { /* 종이가 말려 보이는 음영: 접힌 선에서 모서리 쪽으로 */
+        position: absolute; left: 0; top: -2000px; height: 4000px; transform-origin: 0 50%;
+        background: linear-gradient(to right,
+          rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0) 20%, rgba(255, 255, 255, 0.35) 45%,
+          rgba(0, 0, 0, 0) 75%, rgba(0, 0, 0, 0.12));
+      }
+
+      button {
+        position: absolute; z-index: 2; width: 44px; height: 44px;
+        border: 0; border-radius: 50%; padding: 0;
+        background: rgba(0, 0, 0, 0.3); color: #fff; font-size: 20px; line-height: 1;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #prev, #next { top: 50%; margin-top: -22px; }
+      #prev { left: 6px; }
+      #next { right: 6px; }
+      #today { bottom: 12px; left: 50%; width: auto; margin-left: -32px; padding: 0 14px; height: 32px; border-radius: 16px; font-size: 14px; }
+      #sound { position: fixed; top: 10px; right: 10px; }
+      [hidden] { display: none; }
+    </style>
+  </head>
+
+  <body>
+    <audio id="audio" src="asset/audio/ChristmasCarols.mp3" loop preload="none"></audio>
+    <button id="sound" aria-label="배경음악 켜기/끄기">🔇</button>
+
+    <div class="intro">
+      <img src="asset/image/meditation/01.jpg" alt="묵상집 표지" />
+      <img src="asset/image/meditation/02.jpg" alt="" loading="lazy" />
+      <img src="asset/image/meditation/03.jpg" alt="" loading="lazy" />
+      <img src="asset/image/meditation/04.jpg" alt="대림절 준비" loading="lazy" />
+    </div>
+
+    <section id="book">
+      <div id="pages">
+        <img id="under" alt="" />
+        <img id="leaf" alt="오늘의 묵상" />
+        <div id="flap" hidden><div><img id="flapImg" alt="" /><div id="shade"></div></div></div>
+      </div>
+      <button id="prev" aria-label="이전 장">‹</button>
+      <button id="next" aria-label="다음 장">›</button>
+      <button id="today">오늘</button>
+    </section>
+
+    <script>
+      // 책 페이지: 05.jpg ~ 34.jpg
+      // 05~30 = 11/29 ~ 12/24, 31·32 = 성탄 전야 읽을거리, 33 = 12/25, 34 = 맺음
+      const FIRST = 5, LAST = 34;
+      const src = (i) => `asset/image/meditation/${String(i + FIRST).padStart(2, "0")}.jpg`;
+      const COUNT = LAST - FIRST + 1;
+
+      // 날짜 → 페이지 인덱스. 묵상 기간 전이면 null.
+      function indexForDate(d) {
+        const day = (x) => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / 864e5;
+        const n = day(d) - day(new Date(d.getFullYear(), 10, 29)); // 11/29 기준 경과일
+        if (n < 0) return null;
+        return n <= 25 ? n : 28; // 12/25 이후는 12/25 페이지(33.jpg)
+      }
+      console.assert(indexForDate(new Date(2026, 10, 23)) === null);
+      console.assert(indexForDate(new Date(2026, 10, 29)) === 0);
+      console.assert(indexForDate(new Date(2026, 11, 24)) === 25);
+      console.assert(indexForDate(new Date(2026, 11, 25)) === 28);
+
+      // 테스트용: meditation.html?date=2026-12-05
+      const q = new URLSearchParams(location.search).get("date");
+      const now = q ? new Date(q + "T00:00") : new Date();
+      const todayIdx = indexForDate(now);
+
+      const $ = (id) => document.getElementById(id);
+      const leaf = $("leaf"), under = $("under"), book = $("book");
+      let cur = todayIdx ?? 0, busy = false;
+
+      const loaded = (img, url) => { img.src = url; return img.decode().catch(() => {}); };
+      function settle() {
+        $("prev").hidden = cur === 0;
+        $("next").hidden = cur === COUNT - 1;
+        $("today").hidden = todayIdx === null || cur === todayIdx;
+        for (const i of [cur - 1, cur + 1]) if (i >= 0 && i < COUNT) new Image().src = src(i); // 앞뒤 장 미리 받기
+      }
+
+      // 넘김은 항상 "앞 장(leaf)이 접혀 넘어가며 뒷 장(under)이 드러나는" 한 가지 모양.
+      // 다음 장: p 0→1, 이전 장: p 1→0 (넘겼던 장이 되돌아와 덮임)
+      const pages = $("pages"), flapImg = $("flapImg");
+      let p = 0, target = 0;
+      const setP = (v) => { p = v; render(); };
+
+      // 오른쪽 아래 모서리를 집어 왼쪽 위로 넘기는 모양.
+      // 모서리의 원래 자리 C와 지금 자리 P의 수직이등분선이 접히는 선이고,
+      // 선 너머(모서리 쪽) 종이는 앞면에서 잘려 선에 대칭으로 뒤집혀 보인다.
+      function render() {
+        const flap = $("flap"), back = flap.firstElementChild, shade = $("shade");
+        flap.hidden = p <= 0;
+        if (p <= 0) return (leaf.style.clipPath = "");
+        const W = pages.offsetWidth, H = pages.offsetHeight;
+        const px = W - 2 * W * p, py = H - 0.3 * H * Math.sin(Math.PI * p); // 모서리의 현재 위치
+        const d = Math.hypot(W - px, H - py), nx = (W - px) / d, ny = (H - py) / d; // 접힌 선의 법선(모서리 방향)
+        const k = ((W + px) * nx + (H + py) * ny) / 2;
+        const R = [[0, 0], [W, 0], [W, H], [0, H]];
+        // 종이 사각형을 접힌 선으로 자른 다각형 (s=1: 모서리 쪽, s=-1: 남는 쪽)
+        const cut = (s) => {
+          const out = [];
+          R.forEach((a, i) => {
+            const b = R[(i + 1) % 4];
+            const da = s * (a[0] * nx + a[1] * ny - k), db = s * (b[0] * nx + b[1] * ny - k);
+            if (da >= 0) out.push(a);
+            if (da * db < 0) out.push([a[0] + (da / (da - db)) * (b[0] - a[0]), a[1] + (da / (da - db)) * (b[1] - a[1])]);
+          });
+          return out.length ? `polygon(${out.map(([x, y]) => `${x}px ${y}px`).join()})` : "inset(50%)";
+        };
+        leaf.style.clipPath = cut(-1);
+        back.style.clipPath = cut(1);
+        back.style.transform = `matrix(${1 - 2 * nx * nx},${-2 * nx * ny},${-2 * nx * ny},${1 - 2 * ny * ny},${2 * k * nx},${2 * k * ny})`;
+        shade.style.width = d / 2 + "px";
+        shade.style.transform = `translate(${k * nx}px,${k * ny}px) rotate(${Math.atan2(ny, nx)}rad)`;
+      }
+
+      function begin(to) {
+        if (busy || to < 0 || to >= COUNT || to === cur) return false;
+        busy = true; target = to;
+        if (to > cur) { under.src = src(to); flapImg.src = src(cur); }
+        else { setP(1); leaf.src = flapImg.src = src(to); }
+        return true;
+      }
+      function animateTo(end) {
+        return new Promise((done) => {
+          const from = p, t0 = performance.now(), dur = 650 * Math.abs(end - from) + 60;
+          (function step(t) {
+            const k = Math.min(1, (t - t0) / dur);
+            setP(from + (end - from) * (k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k)));
+            k < 1 ? requestAnimationFrame(step) : done();
+          })(t0);
+        });
+      }
+      // ok=true면 끝까지 넘기고, false면 원래 장으로 되돌림
+      async function finish(ok) {
+        await animateTo(ok === target > cur ? 1 : 0);
+        if (ok) cur = target;
+        if (p === 1) { await loaded(leaf, src(cur)); setP(0); }
+        under.src = src(cur);
+        settle();
+        busy = false;
+      }
+      async function go(to) {
+        if (!begin(to)) return;
+        await Promise.all([leaf, under, flapImg].map((i) => i.decode().catch(() => {})));
+        finish(true);
+      }
+
+      leaf.src = under.src = src(cur);
+      settle();
+      // 묵상 기간 중이면 오늘 장으로 바로 이동
+      if (todayIdx !== null) {
+        history.scrollRestoration = "manual";
+        book.scrollIntoView();
+        addEventListener("load", () => book.scrollIntoView()); // 위쪽 이미지 로드 후 위치 보정
+      }
+
+      $("prev").onclick = () => go(cur - 1);
+      $("next").onclick = () => go(cur + 1);
+      $("today").onclick = () => go(todayIdx);
+      addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") go(cur + 1);
+        if (e.key === "ArrowLeft") go(cur - 1);
+      });
+
+      // 손가락을 따라 책장이 넘어감. 충분히 밀고 놓으면 넘어가고, 아니면 되돌아옴
+      let sx, sy, base, dragging = false;
+      book.addEventListener("touchstart", (e) => ({ clientX: sx, clientY: sy } = e.touches[0]), { passive: true });
+      book.addEventListener("touchmove", (e) => {
+        const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+        if (!dragging) {
+          if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) || !begin(cur + (dx < 0 ? 1 : -1))) return;
+          dragging = true; base = p;
+        }
+        setP(Math.min(1, Math.max(0, base - dx / pages.offsetWidth)));
+      }, { passive: true });
+      const release = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        finish(e.type === "touchend" && Math.abs(p - base) > 0.12);
+      };
+      book.addEventListener("touchend", release);
+      book.addEventListener("touchcancel", release);
+
+      // 배경음악: 브라우저가 자동재생을 막으므로 첫 터치 때 시작
+      const audio = $("audio"), sound = $("sound");
+      audio.onplay = audio.onpause = () => (sound.textContent = audio.paused ? "🔇" : "🔊");
+      sound.onclick = (e) => { e.stopPropagation(); audio.paused ? audio.play() : audio.pause(); };
+      const start = () => audio.play().catch(() => {});
+      addEventListener("pointerdown", (e) => e.target !== sound && start(), { once: true });
+      start();
+    </script>
+  </body>
+</html>
