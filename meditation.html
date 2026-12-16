@@ -59,10 +59,10 @@
     <button id="sound" aria-label="배경음악 켜기/끄기">🔇</button>
 
     <div class="intro">
-      <img src="asset/image/meditation/01.jpg" alt="묵상집 표지" />
-      <img src="asset/image/meditation/02.jpg" alt="" loading="lazy" />
-      <img src="asset/image/meditation/03.jpg" alt="" loading="lazy" />
-      <img src="asset/image/meditation/04.jpg" alt="대림절 준비" loading="lazy" />
+      <img src="asset/image/meditation/01.webp" alt="묵상집 표지" />
+      <img src="asset/image/meditation/02.webp" alt="" loading="lazy" />
+      <img src="asset/image/meditation/03.webp" alt="" loading="lazy" />
+      <img src="asset/image/meditation/04.webp" alt="대림절 준비" loading="lazy" />
     </div>
 
     <section id="book">
@@ -77,10 +77,10 @@
     </section>
 
     <script>
-      // 책 페이지: 05.jpg ~ 34.jpg
-      // 05~30 = 11/29 ~ 12/24, 31·32 = 성탄 전야 읽을거리, 33 = 12/25, 34 = 맺음
-      const FIRST = 5, LAST = 34;
-      const src = (i) => `asset/image/meditation/${String(i + FIRST).padStart(2, "0")}.jpg`;
+      // 책 페이지: 05.webp ~ 35.webp
+      // 05~30 = 11/29 ~ 12/24, 31~33 = 성탄 전야 읽을거리, 34 = 12/25, 35 = 맺음
+      const FIRST = 5, LAST = 35;
+      const src = (i) => `asset/image/meditation/${String(i + FIRST).padStart(2, "0")}.webp`;
       const COUNT = LAST - FIRST + 1;
 
       // 날짜 → 페이지 인덱스. 묵상 기간 전이면 null.
@@ -88,12 +88,12 @@
         const day = (x) => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / 864e5;
         const n = day(d) - day(new Date(d.getFullYear(), 10, 29)); // 11/29 기준 경과일
         if (n < 0) return null;
-        return n <= 25 ? n : 28; // 12/25 이후는 12/25 페이지(33.jpg)
+        return n <= 25 ? n : 29; // 12/25 이후는 12/25 페이지(34.webp)
       }
       console.assert(indexForDate(new Date(2026, 10, 23)) === null);
       console.assert(indexForDate(new Date(2026, 10, 29)) === 0);
       console.assert(indexForDate(new Date(2026, 11, 24)) === 25);
-      console.assert(indexForDate(new Date(2026, 11, 25)) === 28);
+      console.assert(indexForDate(new Date(2026, 11, 25)) === 29);
 
       // 테스트용: meditation.html?date=2026-12-05
       const q = new URLSearchParams(location.search).get("date");
