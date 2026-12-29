@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="2027년 1월 3일 주일 오전 11시, 포도원교회 아동1교구 예배실 (4세~7세)" />
+    <meta property="og:title" content="4세 동생들의 첫 예배를 환영합니다!" />
+    <meta property="og:description" content="2027년 1월 3일 주일 오전 11시, 포도원교회 아동1교구 예배실 (4세~7세)" />
+    <meta property="og:image" content="https://podowon.pages.dev/asset/image/adong1/og.png" />
+    <title>4세 동생들의 첫 예배를 환영합니다! | 포도원교회 아동1교구</title>
+    <link rel="icon" href="asset/image/logo.png" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gamja+Flower&family=Jua&display=swap" rel="stylesheet" />
+    <style>
+      :root { --ink: #3a2f3d; --sky: #d9effa; --grass: #c5e3a1; --grape: #a583d1; }
+      * { box-sizing: border-box; }
+      html { background: #eef6f9; }
+      body {
+        max-width: 480px; margin: 0 auto; background: #fff; color: var(--ink);
+        font: 700 21px/1.65 Gaegu, "Apple SD Gothic Neo", sans-serif;
+        text-align: center; word-break: keep-all; overflow-x: hidden;
+      }
+      h1, h2, p { margin: 0; }
+      h1, h2, .year, .church { font-family: "Gamja Flower", Gaegu, sans-serif; font-weight: 400; }
+      .one { font-family: Jua, sans-serif; font-weight: 400; font-size: .86em; } /* 손글씨체의 1은 ㅣ처럼 보여서 숫자만 교체 */
+      svg { display: block; width: 100%; overflow: visible; }
+
+      .hero {
+        min-height: 100svh; padding: 62px 20px 0; background: var(--sky);
+        display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 16px;
+      }
+      .year { font-size: clamp(30px, 9vw, 40px); line-height: 1.3; }
+      .jesus { width: min(84%, 38svh); height: auto; filter: drop-shadow(0 7px 9px rgba(60, 50, 40, .25)); }
+      h1 { font-size: clamp(34px, 10.4vw, 48px); line-height: 1.25; }
+      .church { margin-top: 10px; font-size: 25px; }
+      .when {
+        margin-top: 14px; padding: 9px 18px; border-radius: 20px; background: #fff;
+        font-size: clamp(19px, 5.6vw, 25px); line-height: 1.45;
+      }
+      .hill { width: calc(100% + 40px); height: 56px; margin-bottom: -1px; }
+
+      .letter { padding: 24px 20px 150px; background: var(--grass); }
+      .lamb { /* 언덕 위에 앉은 어린양 */
+        display: block; width: min(50%, 220px); height: auto; margin: 0 auto 26px; position: relative;
+        filter: drop-shadow(0 5px 6px rgba(50, 70, 30, .25));
+      }
+      .letter p { font-size: clamp(23px, 6.9vw, 31px); line-height: 1.5; }
+      .letter p + p { margin-top: 18px; }
+      .friends {
+        display: flex; align-items: flex-end; justify-content: space-between; margin: 44px -8px 0; padding: 0; list-style: none;
+        font: 400 clamp(23px, 6.6vw, 30px)/1.3 "Gamja Flower", Gaegu, sans-serif;
+      }
+      .friends img { display: block; width: 100%; height: auto; margin-bottom: 8px; filter: drop-shadow(0 4px 5px rgba(50, 70, 30, .28)); }
+
+      .place { padding: 0 20px 64px; }
+      .badge { /* 초록 언덕과 흰 배경 사이에 걸치기 */
+        display: block; width: min(68%, 290px); height: auto; margin: -110px auto 22px; position: relative;
+        filter: drop-shadow(0 6px 8px rgba(70, 50, 30, .22));
+      }
+      h2 { font-size: 34px; line-height: 1.3; }
+      address { margin: 8px 0 20px; font-style: normal; }
+      #map { height: 280px; border: 3px solid var(--ink); border-radius: 22px; overflow: hidden; background: #f1f4f0; }
+      .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+      .btns > * {
+        min-height: 52px; display: grid; place-items: center; padding: 0 12px;
+        border: 3px solid var(--ink); border-radius: 18px; background: #fff;
+        color: var(--ink); font: inherit; line-height: 1.2; text-decoration: none; cursor: pointer;
+      }
+      .btns > :first-child { grid-column: 1 / -1; background: #ffe27a; }
+      .btns > :active { transform: translateY(2px); }
+      .btns > :focus-visible { outline: 3px solid var(--grape); outline-offset: 3px; }
+      footer { padding: 0 20px 40px; }
+      footer img { width: 170px; }
+
+      #sound {
+        position: fixed; z-index: 10; top: 10px; right: max(10px, calc(50% - 230px)); width: 44px; height: 44px; padding: 0;
+        border: 2.5px solid #7a4d5a; border-radius: 50%; background: #fff; color: #7a4d5a;
+        font: 22px/1 sans-serif; cursor: pointer;
+      }
+      #sound:not(.on)::after { /* 꺼짐: 사선 */
+        content: ""; position: absolute; left: 7px; right: 7px; top: 50%; height: 2.5px; margin-top: -1px;
+        border-radius: 2px; background: #e8636c; transform: rotate(-45deg);
+      }
+      #sound:focus-visible { outline: 3px solid var(--grape); outline-offset: 3px; }
+
+
+      @media (prefers-reduced-motion: no-preference) {
+        .jesus { animation: sway 3.2s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+        .hop { animation: hop 1.5s ease-in-out infinite; }
+        .badge { animation: sway 2.6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+      }
+      @keyframes sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+      @keyframes hop { 0%, 55%, 100% { transform: translateY(0); } 28% { transform: translateY(-14px); } }
+    </style>
+  </head>
+
+  <body>
+
+    <!-- 배경음악: 소중해 존귀해 보배로워 (피아노 반주) -->
+    <audio id="audio" src="asset/audio/adong1.mp3" loop></audio>
+    <button id="sound" type="button" aria-label="배경음악 켜기">♪</button>
+
+    <main>
+      <section class="hero">
+        <p class="year">2027년 새해,<br />우리 같이 예배드려요</p>
+
+        <img class="jesus" src="asset/image/adong1/jesus.webp" width="780" height="900" alt="두 팔 벌려 활짝 웃으며 맞아 주시는 예수님" />
+
+        <div>
+          <h1>4세 동생들의<br />첫 예배를 환영합니다!</h1>
+          <p class="church">포도원교회 아동<span class="one">1</span>교구</p>
+          <p class="when">
+            <time datetime="2027-01-03T11:00+09:00"><span class="one">2027</span>년 <span class="one">1</span>월 <span class="one">3</span>일 주일 오전 <span class="one">11</span>시</time><br />
+            아동<span class="one">1</span>교구 예배실
+          </p>
+        </div>
+
+        <svg class="hill" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 40 Q110 -14 230 22 T400 16 V56 H0Z" fill="#c5e3a1" />
+        </svg>
+      </section>
+
+      <section class="letter">
+        <img class="lamb" src="asset/image/adong1/lamb.webp" width="604" height="640" alt="십자가 스카프를 두르고 풀밭에 앉아 웃는 어린양" />
+        <p>2027년 새해, 아동<span class="one">1</span>교구에<br />4세 동생들이 처음으로<br />예배드리러 와요.</p>
+        <p>5세, 6세, 7세 친구들이<br />두 팔 벌려 기다리고 있을게요.</p>
+        <p>엄마 아빠 손 꼭 잡고<br />포도원교회로 오세요!</p>
+
+        <ul class="friends">
+          <li style="width: 20%"><img class="hop" src="asset/image/adong1/age4.webp" width="359" height="480" alt="" />4세</li>
+          <li style="width: 22.5%"><img src="asset/image/adong1/age5.webp" width="360" height="400" alt="" />5세</li>
+          <li style="width: 25%"><img src="asset/image/adong1/age6.webp" width="360" height="401" alt="" />6세</li>
+          <li style="width: 28.5%"><img src="asset/image/adong1/age7.webp" width="360" height="404" alt="" />7세</li>
+        </ul>
+      </section>
+
+      <section class="place">
+        <img class="badge" src="asset/image/adong1/badge.webp" width="720" height="659" alt="포도원교회 건물 모양 뱃지" />
+        <h2>오시는 길</h2>
+        <address>포도원교회<br /><span id="addr">경기 의왕시 모락로 <span class="one">105-8</span></span></address>
+        <div id="map" role="img" aria-label="포도원교회 위치 지도"></div>
+        <div class="btns">
+          <a id="nav" href="https://map.kakao.com/link/to/포도원교회,37.367729,126.965929" target="_blank" rel="noopener">카카오맵으로 길찾기</a>
+          <a id="naver" href="https://map.naver.com/p/search/경기 의왕시 모락로 105-8" target="_blank" rel="noopener">네이버 지도</a>
+          <button id="copy" type="button" aria-live="polite">주소 복사</button>
+        </div>
+      </section>
+    </main>
+
+    <footer><img src="asset/image/logo.png" alt="기독교대한감리회 포도원교회" /></footer>
+
+    <script>
+      const audio = document.getElementById('audio'), sound = document.getElementById('sound');
+      audio.onplay = audio.onpause = () => {
+        sound.classList.toggle('on', !audio.paused);
+        sound.setAttribute('aria-label', audio.paused ? '배경음악 켜기' : '배경음악 끄기');
+      };
+
+      // 열자마자 재생을 시도하고, 브라우저가 막으면 화면을 처음 누를 때 재생한다
+      const start = (e) => {
+        if (e && sound.contains(e.target)) return stopTrying(); // 버튼을 직접 누르면 그 선택을 따른다
+        audio.play().then(stopTrying, () => {});
+      };
+      const stopTrying = () => removeEventListener('click', start, true);
+      addEventListener('click', start, true);
+      start();
+      sound.onclick = () => (audio.paused ? audio.play().catch(() => {}) : audio.pause());
+
+      // 지도 앱 등으로 나가면 멈추고, 돌아오면 이어서 재생
+      let resume = false;
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) { resume = !audio.paused; audio.pause(); }
+        else if (resume) audio.play().catch(() => {});
+      });
+    </script>
+    <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=bda5a4218a6d4b2ca3914292739f393f"></script>
+    <script>
+      const LAT = 37.367729, LNG = 126.965929;
+
+      // 휴대폰: 지도 앱을 먼저 열고, 앱이 없어 화면이 그대로면 웹 지도(href)로 이동. PC: 웹 지도를 새 탭으로
+      // (카카오톡 안에서는 웹 링크가 '연결중'에 멈추는 일이 있어 앱을 먼저 호출)
+      const openApp = (id, appUrl) => {
+        const link = document.getElementById(id);
+        if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
+        link.onclick = (e) => {
+          e.preventDefault();
+          const timer = setTimeout(() => { if (!document.hidden) location.href = link.href; }, 1800);
+          const cancel = () => clearTimeout(timer);
+          document.addEventListener('visibilitychange', cancel, { once: true });
+          addEventListener('pagehide', cancel, { once: true });
+          location.href = appUrl;
+        };
+      };
+      openApp('nav', `kakaomap://route?ep=${LAT},${LNG}&by=CAR`);
+      openApp('naver', `nmap://place?lat=${LAT}&lng=${LNG}&name=${encodeURIComponent('포도원교회')}&appname=podowon.pages.dev`);
+
+      const copy = document.getElementById('copy');
+      copy.onclick = async () => {
+        const addr = document.getElementById('addr').textContent;
+        try {
+          await navigator.clipboard.writeText(addr);
+          copy.textContent = '복사했어요!';
+          setTimeout(() => (copy.textContent = '주소 복사'), 2000);
+        } catch {
+          prompt('주소를 길게 눌러 복사해 주세요', addr);
+        }
+      };
+
+      if (window.kakao?.maps) {
+        const pos = new kakao.maps.LatLng(LAT, LNG);
+        // draggable: false → 지도 위에서도 페이지가 스크롤된다
+        const map = new kakao.maps.Map(document.getElementById('map'), { center: pos, level: 3, draggable: false });
+        map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+        new kakao.maps.Marker({ map, position: pos });
+      } else {
+        document.getElementById('map').hidden = true; // 지도를 못 불러와도 아래 버튼으로 길찾기 가능
+      }
+    </script>
+  </body>
+</html>
