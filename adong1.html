@@ -43,7 +43,7 @@
       }
       .hill { width: calc(100% + 40px); height: 56px; margin-bottom: -1px; }
 
-      .letter { padding: 24px 20px 150px; background: var(--grass); }
+      .letter { padding: 24px 20px 64px; background: var(--grass); }
       .lamb { /* 언덕 위에 앉은 어린양 */
         display: block; width: min(50%, 220px); height: auto; margin: 0 auto 26px; position: relative;
         filter: drop-shadow(0 5px 6px rgba(50, 70, 30, .25));
@@ -56,12 +56,26 @@
       }
       .friends img { display: block; width: 100%; height: auto; margin-bottom: 8px; filter: drop-shadow(0 4px 5px rgba(50, 70, 30, .28)); }
 
+      .pastors { padding: 56px 20px 150px; background: #fff3cf; }
+      .pastors h2 { margin: 0 -12px; font-size: min(10.2vw, 46px); -webkit-text-stroke: 1.3px; } /* 굵은 글씨가 없는 글꼴이라 획을 덧댐 */
+      .pastors figure { /* 테이프로 붙인 폴라로이드 */
+        position: relative; width: min(76%, 290px); margin: 48px auto 0; padding: 14px 14px 12px; rotate: -3deg;
+        background: #fff; box-shadow: 0 6px 16px rgba(70, 50, 30, .25);
+      }
+      .pastors figure + figure { rotate: 3deg; }
+      .pastors figure::before {
+        content: ""; position: absolute; top: -15px; left: calc(50% - 46px); width: 92px; height: 30px;
+        background: rgba(255, 210, 31, .75); transform: rotate(-3deg);
+      }
+      .pastors img { display: block; width: 100%; height: auto; margin-bottom: 8px; outline: 1px solid rgba(60, 45, 60, .16); outline-offset: -1px; }
+      .pastors strong { display: block; font: 400 32px/1.3 "Gamja Flower", Gaegu, sans-serif; }
+
       .place { padding: 0 20px 64px; }
-      .badge { /* 초록 언덕과 흰 배경 사이에 걸치기 */
+      .badge { /* 소개 섹션과 흰 배경 사이에 걸치기 */
         display: block; width: min(68%, 290px); height: auto; margin: -110px auto 22px; position: relative;
         filter: drop-shadow(0 6px 8px rgba(70, 50, 30, .22));
       }
-      h2 { font-size: 34px; line-height: 1.3; }
+      h2 { font-size: min(34px, 9vw); line-height: 1.3; }
       address { margin: 8px 0 20px; font-style: normal; }
       .tel { margin: 0 0 22px; line-height: 1.5; }
       .tel a { display: inline-block; padding: 5px 0; color: inherit; font: 400 .95em/1.4 Jua, sans-serif; white-space: nowrap; }
@@ -107,7 +121,7 @@
       #more.off { opacity: 0; }
 
       @media (prefers-reduced-motion: no-preference) {
-        .jesus { animation: sway 3.2s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+        .jesus, .pastors figure { animation: sway 3.2s ease-in-out infinite alternate; transform-origin: 50% 100%; }
         #more { animation: float 2s ease-in-out infinite; }
         .hop { animation: hop 1.5s ease-in-out infinite; }
         .badge { animation: sway 2.6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
@@ -165,6 +179,18 @@
           <li style="width: 25%"><img src="asset/image/adong1/age6.webp" width="360" height="401" alt="" />6세</li>
           <li style="width: 28.5%"><img src="asset/image/adong1/age7.webp" width="360" height="404" alt="" />7세</li>
         </ul>
+      </section>
+
+      <section class="pastors">
+        <h2>포도원교회<br />아동<span class="one">1</span>교구를 소개합니다</h2>
+        <figure>
+          <img src="asset/image/adong1/pastor1.webp" width="600" height="600" alt="이수년 목사님 사진" />
+          <figcaption>담임목사님<strong>이수년 목사님</strong></figcaption>
+        </figure>
+        <figure>
+          <img src="asset/image/adong1/pastor2.webp" width="591" height="591" alt="이윤남 목사님 사진" />
+          <figcaption>아동<span class="one">1</span>교구 담당목사님<strong>이윤남 목사님</strong></figcaption>
+        </figure>
       </section>
 
       <section class="place">
