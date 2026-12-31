@@ -34,8 +34,13 @@
         display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 12px;
       }
       .year { font-size: clamp(30px, 9vw, 40px); line-height: 1.3; }
-      .jesus { width: clamp(150px, 100svh - 470px, 84%); height: auto; filter: drop-shadow(0 7px 9px rgba(60, 50, 40, .25)); }
-      .names { font: 400 clamp(23px, 7.2vw, 34px)/1.3 "Gamja Flower", Gaegu, sans-serif; margin-bottom: 6px; }
+      .jesus { width: clamp(110px, 100svh - min(82vw, 394px) - 200px, 84%); height: auto; filter: drop-shadow(0 7px 9px rgba(60, 50, 40, .25)); }
+      .names { /* 아이들 얼굴 + 이름 */
+        display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin: 0 0 8px; padding: 0; list-style: none;
+        font: 400 clamp(21px, 6.4vw, 30px)/1.2 "Gamja Flower", Gaegu, sans-serif;
+      }
+      .names li { width: min(21%, 92px); white-space: nowrap; }
+      .names img { display: block; width: 100%; height: auto; margin-bottom: 2px; filter: drop-shadow(0 3px 3px rgba(60, 50, 40, .25)); }
       h1 { margin: 0 -14px; font-size: clamp(36px, 11.4vw, 54px); line-height: 1.22; }
       .church { margin-top: 10px; font-size: 25px; }
       .hill { width: calc(100% + 40px); height: 56px; margin-bottom: -1px; }
@@ -168,7 +173,12 @@
         <img class="jesus" src="asset/image/adong1/jesus-v2.webp" width="780" height="797" alt="두 팔 벌려 활짝 웃으며 맞아 주시는 예수님" />
 
         <div>
-          <p class="names">이태오, 이시온, 윤지호, 김재하</p>
+          <ul class="names">
+            <li><img src="asset/image/adong1/kid1.webp" width="248" height="271" alt="" />이태오</li>
+            <li><img src="asset/image/adong1/kid2.webp" width="248" height="313" alt="" />이시온</li>
+            <li><img src="asset/image/adong1/kid3.webp" width="248" height="271" alt="" />윤지호</li>
+            <li><img src="asset/image/adong1/kid4.webp" width="248" height="277" alt="" />김재하</li>
+          </ul>
           <h1>4세 동생들의<br />첫 예배를 환영합니다!</h1>
           <p class="church">포도원교회 아동<span class="one">1</span>교구</p>
         </div>
